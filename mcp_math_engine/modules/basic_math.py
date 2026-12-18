@@ -31,16 +31,14 @@ class BasicMathModule:
         Evaluates arithmetic deterministically using exact rational Fraction or Decimal.
         Example: '1 + 1' or '3/7 + 5/9' or '100 * (1.05)^2'
         """
-        # Parse into SymPy exact expression safely (no builtins / no eval RCE)
-        from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
-        safe_globals = {"__builtins__": {}, "Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational, "Symbol": sp.Symbol}
+        from .safe_parse import safe_parse_expr
+
         safe_locals = {"pi": sp.pi, "E": sp.E, "e": sp.E, "sqrt": sp.sqrt, "Abs": sp.Abs}
-        sym_expr = parse_expr(
+        sym_expr = safe_parse_expr(
             expression,
             local_dict=safe_locals,
-            global_dict=safe_globals,
-            transformations=standard_transformations + (implicit_multiplication_application, convert_xor),
-            evaluate=True,
+            allowed_callables=("sqrt", "Abs"),
+            use_rationalize=True,
         )
         exact_val = str(sym_expr)
         approx_val = str(sym_expr.evalf(15))

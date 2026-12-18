@@ -10,9 +10,11 @@ import os
 import time
 import hashlib
 import datetime
+from collections import OrderedDict
 from typing import Dict, Any
 
-_RESULT_CACHE: Dict[str, Dict[str, Any]] = {}
+_MAX_CACHE_ENTRIES = 2048
+_RESULT_CACHE: OrderedDict[str, Dict[str, Any]] = OrderedDict()
 
 
 def _cache_key(op: str, args: Dict[str, Any]) -> str:
@@ -55,7 +57,7 @@ def handle_request(req: dict) -> dict:
                 },
                 "serverInfo": {
                     "name": "mg-math-mcp",
-                    "version": "1.0.0"
+                    "version": "1.1.0"
                 }
             }
         }
@@ -72,6 +74,10 @@ def handle_request(req: dict) -> dict:
                     {
                         "name": "calculate",
                         "description": "Execute deterministic calculation through hierarchical registry (submodule -> domain -> basic)",
+                        "readOnlyHint": True,
+                        "destructiveHint": False,
+                        "idempotentHint": True,
+                        "openWorldHint": False,
                         "inputSchema": {
                             "type": "object",
                             "properties": {
@@ -90,6 +96,10 @@ def handle_request(req: dict) -> dict:
                     {
                         "name": "list_hierarchy",
                         "description": "List all registered mathematical namespaces, operations, and priority dispatch tree",
+                        "readOnlyHint": True,
+                        "destructiveHint": False,
+                        "idempotentHint": True,
+                        "openWorldHint": False,
                         "inputSchema": {
                             "type": "object",
                             "properties": {}
@@ -111,11 +121,14 @@ def handle_request(req: dict) -> dict:
                 key = _cache_key(op, args)
                 if key in _RESULT_CACHE:
                     payload = _RESULT_CACHE[key]
+                    _RESULT_CACHE.move_to_end(key)
                     cache_hit = True
                 else:
                     proof = engine.execute(op, **args)
                     payload = proof.to_dict()
                     _RESULT_CACHE[key] = payload
+                    if len(_RESULT_CACHE) > _MAX_CACHE_ENTRIES:
+                        _RESULT_CACHE.popitem(last=False)
                     cache_hit = False
                 _log_telemetry({
                     "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),

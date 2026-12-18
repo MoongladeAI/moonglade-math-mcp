@@ -1,6 +1,20 @@
-# Moonglade Deterministic Math MCP (`moonglade-math-mcp`)
+# Moonglade Deterministic Math MCP (`moonglade-math-mcp` v1.1.0)
+
+[![PyPI version](https://img.shields.io/pypi/v/mg-math-mcp.svg)](https://pypi.org/project/mg-math-mcp/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Zero-hallucination symbolic and fixed-point mathematical execution engine exposed via the **Model Context Protocol (MCP)**. Every calculation traverses a deterministic priority hierarchy (`Plugin Submodule → Domain → Basic Math`) and emits a cryptographic `MathProof` receipt containing the exact result, step-by-step execution trace, rounding mode (`ROUND_HALF_EVEN`), and SHA-256 verification digest.
+
+Install via pip:
+```sh
+pip install mg-math-mcp
+```
+
+### What's New in v1.1.0
+* **Lean 4 Formal Proof Verification**: Modular `lean_proofs` extension with strict lexical guards, sandbox execution, and `proof_sha256` attestation receipts.
+* **Native Protocol Handshake**: Full JSON-RPC 2.0 `initialize` and `notifications/initialized` lifecycle support with client capability negotiation.
+* **Enhanced Tool Discovery Hints**: Structured schema hints guiding agent LLMs to select exact arithmetic, polynomial roots, or calculus operations.
+* **M8ven Provenance Integration**: Direct compatibility with Moonglade Provenance notary sidecars.
 
 ## Repository Architecture
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mg-math-mcp"
-version = "1.0.1"
+version = "1.1.0"
 description = "Moonglade Deterministic Math MCP Server with Hierarchical Priority Cascading, Pluggable Domain Extensions, and Cryptographic MathProof Receipts."
 readme = "README.md"
 license = { text = "MIT" }

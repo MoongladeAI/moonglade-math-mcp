@@ -47,7 +47,10 @@ class ScientificMathModule:
 
     @staticmethod
     def _safe_parse(expression: str, variable: str = "x"):
-        from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
+        from .safe_parse import safe_parse_expr
+
+        if not variable.isidentifier() or "_" in variable:
+            raise ValueError(f"Invalid variable name: {variable}")
         var = sp.Symbol(variable)
         safe_locals = {
             variable: var,
@@ -55,13 +58,11 @@ class ScientificMathModule:
             "sin": sp.sin, "cos": sp.cos, "tan": sp.tan,
             "exp": sp.exp, "log": sp.log, "sqrt": sp.sqrt, "Abs": sp.Abs,
         }
-        safe_globals = {"__builtins__": {}, "Integer": sp.Integer, "Float": sp.Float, "Rational": sp.Rational, "Symbol": sp.Symbol}
-        return parse_expr(
+        return safe_parse_expr(
             expression,
             local_dict=safe_locals,
-            global_dict=safe_globals,
-            transformations=standard_transformations + (implicit_multiplication_application, convert_xor),
-            evaluate=True,
+            allowed_callables=("sin", "cos", "tan", "exp", "log", "sqrt", "Abs"),
+            use_rationalize=False,
         )
 
     @classmethod
