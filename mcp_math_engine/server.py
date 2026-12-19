@@ -85,6 +85,12 @@ def handle_request(req: dict) -> dict:
                                 }
                             },
                             "required": ["operation"]
+                        },
+                        "annotations": {
+                            "readOnlyHint": True,
+                            "destructiveHint": False,
+                            "idempotentHint": True,
+                            "openWorldHint": False
                         }
                     },
                     {
@@ -93,6 +99,12 @@ def handle_request(req: dict) -> dict:
                         "inputSchema": {
                             "type": "object",
                             "properties": {}
+                        },
+                        "annotations": {
+                            "readOnlyHint": True,
+                            "destructiveHint": False,
+                            "idempotentHint": True,
+                            "openWorldHint": False
                         }
                     }
                 ]
