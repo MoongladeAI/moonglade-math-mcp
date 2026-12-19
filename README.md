@@ -1,5 +1,7 @@
 # Moonglade Deterministic Math MCP (`moonglade-math-mcp`)
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/moongladeai/moonglade-math-mcp)](https://m8ven.ai/mcp/moongladeai/moonglade-math-mcp?s=readme)
+
 Zero-hallucination symbolic and fixed-point mathematical execution engine exposed via the **Model Context Protocol (MCP)**. Every calculation traverses a deterministic priority hierarchy (`Plugin Submodule → Domain → Basic Math`) and emits a cryptographic `MathProof` receipt containing the exact result, step-by-step execution trace, rounding mode (`ROUND_HALF_EVEN`), and SHA-256 verification digest.
 
 ## Repository Architecture
