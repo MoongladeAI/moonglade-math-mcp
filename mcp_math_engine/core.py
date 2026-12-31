@@ -4,20 +4,36 @@ Zero floating-point ambiguity. Fully verifiable execution trace.
 """
 
 from dataclasses import dataclass, field
-from decimal import Decimal, ROUND_HALF_EVEN, getcontext
+from decimal import Context, Decimal, ROUND_HALF_EVEN, getcontext
 import hashlib
 import json
 from typing import Dict, Any, List, Optional
 
 # Set default high-precision fixed point context
-getcontext().prec = 35
+PRECISION = 35
+getcontext().prec = PRECISION
 getcontext().rounding = ROUND_HALF_EVEN
+
+# Decimal contexts are per thread and any import can change them, so every
+# operation runs inside its own copy of this one (see MathRegistry.execute).
+MATH_CONTEXT = Context(prec=PRECISION, rounding=ROUND_HALF_EVEN)
+
+# 50 significant digits: more than PRECISION, so results round once, at the end.
+PI = Decimal("3.1415926535897932384626433832795028841971693993751")
 
 def to_decimal(val: Any) -> Decimal:
     """Safe conversion to exact Decimal."""
     if isinstance(val, Decimal):
         return val
     return Decimal(str(val))
+
+def fixed(val: Decimal, decimals: int) -> str:
+    """Rounds half-even to a fixed number of places without going through a float."""
+    return f"{val.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_EVEN):f}"
+
+def digest(value: Any) -> str:
+    """SHA-256 of a collection too large to repeat in full in a receipt."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
 
 @dataclass
 class MathProof:

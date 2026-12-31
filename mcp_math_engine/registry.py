@@ -12,8 +12,9 @@ Key Concepts:
 """
 
 from typing import Dict, Any, List, Optional, Callable
+from decimal import localcontext
 import importlib
-from .core import MathProof
+from .core import MATH_CONTEXT, MathProof
 
 class MathRegistry:
     """
@@ -88,7 +89,8 @@ class MathRegistry:
         # Cascade down from most specialized to general
         for candidate in candidates:
             try:
-                proof = candidate["handler"](**kwargs)
+                with localcontext(MATH_CONTEXT):
+                    proof = candidate["handler"](**kwargs)
                 # Annotate proof with resolution hierarchy metadata
                 proof.domain = candidate["namespace"]
                 return proof

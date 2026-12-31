@@ -12,10 +12,9 @@ Covers:
 
 from decimal import Decimal, ROUND_HALF_EVEN, getcontext
 import json
-import math
 from typing import Dict, Any, List, Optional, Tuple, Union
 
-from mcp_math_engine.core import MathProof, to_decimal
+from mcp_math_engine.core import MathProof, PI, PRECISION, digest, fixed, to_decimal
 from mcp_math_engine.registry import MathRegistry
 
 getcontext().prec = 35
@@ -33,16 +32,15 @@ class MunicipalSpatialPack:
     def circle_area_from_diameter(diameter: Union[int, float, str], decimals: int = 2) -> MathProof:
         d = to_decimal(diameter)
         r = d / Decimal("2")
-        pi = Decimal(str(math.pi))
-        exact_area = pi * (r ** Decimal("2"))
-        approx_area = round(float(exact_area), decimals)
+        exact_area = PI * r * r
+        approx_area = fixed(exact_area, decimals)
 
         steps = [
             f"Input Diameter: {d} m",
             f"Radius r = d / 2 = {r} m",
-            f"Formula: Area = pi * r^2 = {pi} * ({r})^2",
-            f"Exact Result: {exact_area} m²",
-            f"Rounded ({decimals} decimals): {approx_area:.{decimals}f} m²"
+            f"Formula: Area = pi * r^2 = {PI} * ({r})^2",
+            f"Result to {PRECISION} significant digits: {exact_area} m²",
+            f"Rounded ({decimals} decimals): {approx_area} m²"
         ]
 
         return MathProof(
@@ -50,7 +48,7 @@ class MunicipalSpatialPack:
             operation="circle_area_from_diameter",
             inputs={"diameter": str(diameter), "decimals": decimals},
             exact_result=str(exact_area),
-            approximate_result=f"{approx_area:.{decimals}f} m²",
+            approximate_result=f"{approx_area} m²",
             steps=steps
         )
 
@@ -60,15 +58,14 @@ class MunicipalSpatialPack:
     @staticmethod
     def diameter_from_circumference(circumference: Union[int, float, str], decimals: int = 2) -> MathProof:
         c = to_decimal(circumference)
-        pi = Decimal(str(math.pi))
-        exact_d = c / pi
-        approx_d = round(float(exact_d), decimals)
+        exact_d = c / PI
+        approx_d = fixed(exact_d, decimals)
 
         steps = [
             f"Input Circumference: {c} cm",
-            f"Formula: d = C / pi = {c} / {pi}",
-            f"Exact Result: {exact_d} cm",
-            f"Rounded ({decimals} decimals): {approx_d:.{decimals}f} cm"
+            f"Formula: d = C / pi = {c} / {PI}",
+            f"Result to {PRECISION} significant digits: {exact_d} cm",
+            f"Rounded ({decimals} decimals): {approx_d} cm"
         ]
 
         return MathProof(
@@ -76,7 +73,7 @@ class MunicipalSpatialPack:
             operation="diameter_from_circumference",
             inputs={"circumference": str(circumference), "decimals": decimals},
             exact_result=str(exact_d),
-            approximate_result=f"{approx_d:.{decimals}f} cm",
+            approximate_result=f"{approx_d} cm",
             steps=steps
         )
 
@@ -108,22 +105,22 @@ class MunicipalSpatialPack:
             area_target = area_sqm
             unit_label = "m²"
 
-        approx_target = round(float(area_target), decimals)
+        approx_target = fixed(area_target, decimals)
 
         steps = [
             f"Vertices count: {n}",
             f"Gauss Area (Shoelace sum): {abs(area_sum)}",
             f"Planar Area: {area_sqm} m²",
             f"Converted to {unit_label} (divide by 10,000 for ha): {area_target}",
-            f"Final Rounded ({decimals} decimals): {approx_target:.{decimals}f} {unit_label}"
+            f"Final Rounded ({decimals} decimals): {approx_target} {unit_label}"
         ]
 
         return MathProof(
             domain="municipal.spatial",
             operation="polygon_area_shoelace",
-            inputs={"vertex_count": n, "target_unit": target_unit, "decimals": decimals},
+            inputs={"coordinates": [[str(x), str(y)] for x, y in coordinates], "target_unit": target_unit, "decimals": decimals},
             exact_result=f"{area_target} {unit_label}",
-            approximate_result=f"{approx_target:.{decimals}f} {unit_label}",
+            approximate_result=f"{approx_target} {unit_label}",
             steps=steps
         )
 
@@ -135,10 +132,10 @@ class MunicipalSpatialPack:
         dx = Decimal(str(p1[0])) - Decimal(str(p2[0]))
         dy = Decimal(str(p1[1])) - Decimal(str(p2[1]))
         dist_sq = (dx * dx) + (dy * dy)
-        dist = Decimal(str(math.sqrt(float(dist_sq))))
+        dist = dist_sq.sqrt()
 
         sum_radii = Decimal(str(r1)) + Decimal(str(r2))
-        overlaps = dist < sum_radii
+        overlaps = sum_radii > 0 and dist_sq < sum_radii * sum_radii
         gap = max(Decimal("0"), dist - sum_radii) if not overlaps else Decimal("0")
 
         steps = [
@@ -159,7 +156,7 @@ class MunicipalSpatialPack:
         return MathProof(
             domain="municipal.spatial",
             operation="circle_overlap",
-            inputs={"p1": p1, "r1": r1, "p2": p2, "r2": r2},
+            inputs={"p1": p1, "r1": r1, "p2": p2, "r2": r2, "decimals": decimals},
             exact_result=json.dumps(exact_dict),
             approximate_result=f"overlaps={overlaps}, gap={gap:.{decimals}f} m",
             steps=steps
@@ -203,7 +200,7 @@ class MunicipalSpatialPack:
         return MathProof(
             domain="municipal.spatial",
             operation="bounding_box_containment",
-            inputs={"point_count": len(points), "box": [x_min, x_max, y_min, y_max]},
+            inputs={"point_count": len(points), "points_sha256": digest(points), "decimals": decimals, "box": [x_min, x_max, y_min, y_max]},
             exact_result=json.dumps(exact_dict),
             approximate_result=f"inside={len(inside)}, outside={len(outside)}",
             steps=steps

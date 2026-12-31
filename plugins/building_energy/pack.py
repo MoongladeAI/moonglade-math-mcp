@@ -14,7 +14,7 @@ from decimal import Decimal, ROUND_HALF_EVEN, getcontext
 import json
 from typing import Dict, Any, List, Optional, Tuple, Union
 
-from mcp_math_engine.core import MathProof, to_decimal
+from mcp_math_engine.core import MathProof, fixed, to_decimal
 from mcp_math_engine.registry import MathRegistry
 
 getcontext().prec = 35
@@ -31,20 +31,20 @@ class BuildingEnergyPack:
         v2 = to_decimal(val_2024)
         abs_growth = v2 - v1
         pct_growth = (abs_growth / v1) * Decimal("100")
-        approx_abs = round(float(abs_growth), decimals)
-        approx_pct = round(float(pct_growth), decimals)
+        approx_abs = fixed(abs_growth, decimals)
+        approx_pct = fixed(pct_growth, decimals)
 
         steps = [
             f"2023 Consumption: {v1} GWh",
             f"2024 Consumption: {v2} GWh",
             f"Absolute Growth: {abs_growth} GWh",
             f"Percentage Growth: {pct_growth}%",
-            f"Rounded: +{approx_abs:.{decimals}f} GWh (+{approx_pct:.{decimals}f}%)"
+            f"Rounded: +{approx_abs} GWh (+{approx_pct}%)"
         ]
 
         result_dict = {
-            "absolute_growth_gwh": f"{approx_abs:.{decimals}f}",
-            "percentage_growth": f"{approx_pct:.{decimals}f}%"
+            "absolute_growth_gwh": f"{approx_abs}",
+            "percentage_growth": f"{approx_pct}%"
         }
 
         return MathProof(
@@ -52,7 +52,7 @@ class BuildingEnergyPack:
             operation="consumption_growth",
             inputs={"val_2023": str(val_2023), "val_2024": str(val_2024), "decimals": decimals},
             exact_result=json.dumps(result_dict),
-            approximate_result=f"+{approx_abs:.{decimals}f} GWh ({approx_pct:.{decimals}f}%)",
+            approximate_result=f"+{approx_abs} GWh ({approx_pct}%)",
             steps=steps
         )
 
@@ -78,18 +78,22 @@ class BuildingEnergyPack:
         ]
 
         result_dict = {
-            f"{city_a_name}_share": f"{round(float(share_a), decimals):.{decimals}f}%",
-            f"{city_b_name}_share": f"{round(float(share_b), decimals):.{decimals}f}%",
+            f"{city_a_name}_share": f"{fixed(share_a, decimals)}%",
+            f"{city_b_name}_share": f"{fixed(share_b, decimals)}%",
             "higher_city": higher_city,
-            "percentage_point_difference": f"{round(float(diff), decimals):.{decimals}f}"
+            "percentage_point_difference": f"{fixed(diff, decimals)}"
         }
 
         return MathProof(
             domain="building.energy",
             operation="sector_share_comparison",
-            inputs={"city_a": city_a_name, "city_b": city_b_name},
+            inputs={
+                "city_a": city_a_name, "city_a_res": str(city_a_res), "city_a_tot": str(city_a_tot),
+                "city_b": city_b_name, "city_b_res": str(city_b_res), "city_b_tot": str(city_b_tot),
+                "decimals": decimals
+            },
             exact_result=json.dumps(result_dict),
-            approximate_result=f"{higher_city} higher by {round(float(diff), decimals):.{decimals}f} pp",
+            approximate_result=f"{higher_city} higher by {fixed(diff, decimals)} pp",
             steps=steps
         )
 
@@ -112,17 +116,17 @@ class BuildingEnergyPack:
         ]
 
         result_dict = {
-            "total_charge": f"€{round(float(total_cost), decimals):.{decimals}f}",
+            "total_charge": f"€{fixed(total_cost, decimals)}",
             "budget_sufficient": is_sufficient,
-            "variance": f"€{round(float(remaining), decimals):.{decimals}f}"
+            "variance": f"€{fixed(remaining, decimals)}"
         }
 
         return MathProof(
             domain="building.energy",
             operation="bim_space_cost",
-            inputs={"area_sqm": str(area_sqm), "rate": str(rate_per_sqm), "budget": str(budget)},
+            inputs={"area_sqm": str(area_sqm), "rate": str(rate_per_sqm), "budget": str(budget), "decimals": decimals},
             exact_result=json.dumps(result_dict),
-            approximate_result=f"Charge: €{round(float(total_cost), decimals):.{decimals}f}, Sufficient: {is_sufficient}",
+            approximate_result=f"Charge: €{fixed(total_cost, decimals)}, Sufficient: {is_sufficient}",
             steps=steps
         )
 

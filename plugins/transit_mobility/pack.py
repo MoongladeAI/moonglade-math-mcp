@@ -14,7 +14,7 @@ from decimal import Decimal, ROUND_HALF_EVEN, getcontext
 import json
 from typing import Dict, Any, List, Optional, Tuple, Union, Set
 
-from mcp_math_engine.core import MathProof, to_decimal
+from mcp_math_engine.core import MathProof, digest, to_decimal
 from mcp_math_engine.registry import MathRegistry
 
 getcontext().prec = 35
@@ -89,7 +89,13 @@ class TransitMobilityPack:
         return MathProof(
             domain="transit.mobility",
             operation="schedule_active_trips",
-            inputs={"baseline_services": len(baseline_services), "additions": len(exception_additions), "removals": len(exception_removals)},
+            inputs={
+                "baseline_services": sorted(baseline_services),
+                "additions": sorted(exception_additions),
+                "removals": sorted(exception_removals),
+                "trip_count": len(trip_service_map),
+                "trip_service_map_sha256": digest(trip_service_map)
+            },
             exact_result=json.dumps(result_dict),
             approximate_result=f"active_trips={active_trips}, baseline={baseline_trips}",
             steps=steps
