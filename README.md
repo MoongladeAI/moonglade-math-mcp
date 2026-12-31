@@ -1,4 +1,4 @@
-# Moonglade Deterministic Math MCP (`moonglade-math-mcp` v1.1.0)
+# Moonglade Deterministic Math MCP (`moonglade-math-mcp` v1.1.2)
 
 [![PyPI version](https://img.shields.io/pypi/v/mg-math-mcp.svg)](https://pypi.org/project/mg-math-mcp/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -11,6 +11,10 @@ Install via pip:
 ```sh
 pip install mg-math-mcp
 ```
+
+### What's New in v1.1.2
+* **Installs from source**: The five reference domain packs in `plugins/` are now in this repository under MIT, so a plain clone imports and tests cleanly.
+* **Correct version report**: The MCP server now reports the package version.
 
 ### What's New in v1.1.0
 * **Lean 4 Formal Proof Verification**: Modular `lean_proofs` extension with strict lexical guards, sandbox execution, and `proof_sha256` attestation receipts.

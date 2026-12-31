@@ -57,7 +57,7 @@ def handle_request(req: dict) -> dict:
                 },
                 "serverInfo": {
                     "name": "mg-math-mcp",
-                    "version": "1.1.0"
+                    "version": "1.1.2"
                 }
             }
         }
@@ -74,10 +74,12 @@ def handle_request(req: dict) -> dict:
                     {
                         "name": "calculate",
                         "description": "Execute deterministic calculation through hierarchical registry (submodule -> domain -> basic)",
-                        "readOnlyHint": True,
-                        "destructiveHint": False,
-                        "idempotentHint": True,
-                        "openWorldHint": False,
+                        "annotations": {
+                            "readOnlyHint": True,
+                            "destructiveHint": False,
+                            "idempotentHint": True,
+                            "openWorldHint": False,
+                        },
                         "inputSchema": {
                             "type": "object",
                             "properties": {
@@ -91,30 +93,20 @@ def handle_request(req: dict) -> dict:
                                 }
                             },
                             "required": ["operation"]
-                        },
-                        "annotations": {
-                            "readOnlyHint": True,
-                            "destructiveHint": False,
-                            "idempotentHint": True,
-                            "openWorldHint": False
                         }
                     },
                     {
                         "name": "list_hierarchy",
                         "description": "List all registered mathematical namespaces, operations, and priority dispatch tree",
-                        "readOnlyHint": True,
-                        "destructiveHint": False,
-                        "idempotentHint": True,
-                        "openWorldHint": False,
-                        "inputSchema": {
-                            "type": "object",
-                            "properties": {}
-                        },
                         "annotations": {
                             "readOnlyHint": True,
                             "destructiveHint": False,
                             "idempotentHint": True,
-                            "openWorldHint": False
+                            "openWorldHint": False,
+                        },
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {}
                         }
                     }
                 ]
