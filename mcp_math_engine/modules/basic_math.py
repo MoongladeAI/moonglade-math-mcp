@@ -13,7 +13,7 @@ from decimal import Decimal, ROUND_HALF_EVEN
 from fractions import Fraction
 import math
 from typing import Dict, Any, List, Tuple, Union
-import sympy as sp
+from .._lazy import sympy as sp
 
 from ..core import MathProof, to_decimal
 

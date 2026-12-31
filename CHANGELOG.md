@@ -1,5 +1,8 @@
 # Changelog
 
+## Next (unreleased)
+- SymPy now loads on first symbolic calculation instead of at startup. Fixed-point financial operations and the domain packs never load it. The first symbolic call pays the import once.
+
 ## 1.1.2 (unreleased)
 - Added `plugins/` (the five reference domain packs) to the public repository under MIT. They already shipped in the PyPI package; without them a source clone failed on import.
 - The MCP `serverInfo` version now matches the package. 1.1.1 reported 1.1.0.

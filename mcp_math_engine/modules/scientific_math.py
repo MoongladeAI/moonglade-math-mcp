@@ -9,7 +9,7 @@ Overrides / extends basic math with:
 """
 
 from typing import Dict, Any, List, Union
-import sympy as sp
+from .._lazy import sympy as sp
 
 from ..core import MathProof
 

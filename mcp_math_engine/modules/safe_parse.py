@@ -4,14 +4,7 @@ from __future__ import annotations
 import ast
 from typing import Iterable
 
-import sympy as sp
-from sympy.parsing.sympy_parser import (
-    convert_xor,
-    implicit_multiplication_application,
-    parse_expr,
-    rationalize,
-    standard_transformations,
-)
+from .._lazy import sympy as sp
 
 _ALLOWED_BINOPS = (
     ast.Add,
@@ -90,6 +83,15 @@ def safe_parse_expr(
         allowed_names=local_dict.keys(),
         allowed_callables=allowed_callables,
     )
+    # Imported here so a rejected expression, or a server that never parses one, does not load SymPy.
+    from sympy.parsing.sympy_parser import (
+        convert_xor,
+        implicit_multiplication_application,
+        parse_expr,
+        rationalize,
+        standard_transformations,
+    )
+
     safe_globals = {
         "__builtins__": {},
         "Integer": sp.Integer,
